@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>근무계획표</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #1d4ed8;
+    --primary-light: #dbeafe;
+    --primary-dark: #1e3a8a;
+    --sunday: #e11d48;
+    --sunday-light: #ffe4e6;
+    --off-bg: #ffe4e6;
+    --off-border: #fda4af;
+    --off-text: #be123c;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --warn: #d97706;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    line-height: 1.3;
+  }
+  .app {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 6px 8px 10px;
+  }
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    margin-bottom: 6px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .badge-logo {
+    display: none;
+  }
+  .header-text {
+    min-width: 0;
+    flex: 1;
+  }
+  .header-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.4px;
+    white-space: nowrap;
+  }
+  .header-sub {
+    display: none;
+  }
+  .header-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .btn-hdr {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .btn-share { background: #2563eb; color: #fff; }
+  .btn-mynum { background: rgba(255,255,255,0.22); color: #fff; }
+  .btn-mynum.active { background: #059669; color: #fff; }
+  .btn-settings { background: rgba(255,255,255,0.14); color: #fff; }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    border: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+
+  .my-num-card {
+    display: none;
+  }
+  .my-num-card.open {
+    display: block;
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .nav-arrow {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .month-center {
+    text-align: center;
+    flex: 1;
+  }
+  .month-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .month-sub {
+    font-size: 11px;
+    margin-top: 1px;
+    color: var(--primary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .saved-dot {
+    color: var(--success);
+    margin-left: 4px;
+  }
+
+  .my-tabs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .tab-group {
+    display: flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 9px;
+    flex: 1;
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 6px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .tab-btn.active.sun-tab {
+    color: var(--sunday);
+  }
+  .btn-clear-my {
+    display: none;
+  }
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .num-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 9px;
+    padding: 8px 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .num-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .num-btn.active.sun {
+    background: var(--sunday);
+    border-color: var(--sunday);
+    color: #fff;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    color: var(--muted);
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .legend-items {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .leg-box {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--off-bg);
+    border: 1px solid var(--off-border);
+    vertical-align: middle;
+    margin-right: 3px;
+  }
+  .leg-dot {
+    display: inline-block;
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 3px;
+  }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .weekdays .sun { color: var(--sunday); }
+  .weekdays .sat { color: var(--primary); }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: minmax(64px, 1fr);
+    min-height: 399px;
+    gap: 3px;
+  }
+  .day-cell {
+    min-width: 0;
+    min-height: 64px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 2.5px 4px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .day-cell.empty {
+    background: #f8fafc;
+    border-color: transparent;
+    cursor: default;
+  }
+  .day-cell.today {
+    border: 2px solid var(--primary);
+  }
+  .day-cell.off-day {
+    background: var(--off-bg);
+    border-color: var(--off-border);
+  }
+  .day-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-bottom: 2px;
+    padding: 0 2px;
+  }
+  .day-num.sun { color: var(--sunday); }
+  .day-num.sat { color: var(--primary); }
+  .day-cnt {
+    display: none;
+  }
+  .mod-dot {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: var(--warn);
+    display: inline-block;
+    margin-left: 2px;
+  }
+  .day-memo {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #0369a1;
+    background: #e0f2fe;
+    border-radius: 3px;
+    padding: 1px 2px;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .off-badge {
+    display: none;
+  }
+  .rest-label {
+    margin: auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .worker-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    margin-top: auto;
+  }
+  .w-chip {
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    padding: 1.5px 0;
+    border-radius: 3.5px;
+    background: #f1f5f9;
+    color: #1e293b;
+    line-height: 1.1;
+  }
+  .w-chip.sun-chip {
+    background: #ffe4e6;
+    color: #9f1239;
+  }
+  .w-chip.me {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+  }
+  .w-chip.me.sun-chip {
+    background: var(--sunday);
+    color: #fff;
+  }
+
+  .save-card {
+    display: none;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px 40px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .modal-close {
+    border: none;
+    background: #f1f5f9;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-primary-full {
+    width: 100%;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 13px;
+    border-radius: 11px;
+    cursor: pointer;
+    margin-top: 14px;
+  }
+  .btn-danger-full {
+    display: none;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-left">
+      <div class="header-text">
+        <div class="header-title">근무계획표</div>
+        <div class="header-sub" id="headerSub"></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-hdr btn-share" id="btnOpenShare">공유하기</button>
+      <button class="btn-hdr btn-mynum" id="btnToggleMyNum">내번호</button>
+      <button class="btn-hdr btn-settings" id="btnOpenSettings">설정</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="month-nav">
+      <button class="nav-arrow" id="btnPrevMonth">‹</button>
+      <div class="month-center">
+        <div class="month-title" id="monthTitle">2026년 12월</div>
+        <div class="month-sub" id="btnToday">오늘로 이동 <span class="saved-dot" id="savedStatus">· 자동저장됨</span></div>
+      </div>
+      <button class="nav-arrow" id="btnNextMonth">›</button>
+    </div>
+  </div>
+
+  <div class="card my-num-card" id="myNumCard">
+    <div class="my-tabs-row">
+      <div class="tab-group">
+        <button class="tab-btn active" id="tabReg">평일·토 내 번호 (<span id="lblMyReg">전체</span>)</button>
+        <button class="tab-btn" id="tabSun">일요 내 번호 (<span id="lblMySun">전체</span>)</button>
+      </div>
+      <button class="btn-clear-my" id="btnClearMy">선택 해제</button>
+    </div>
+    <div class="num-grid" id="myNumGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="legend">
+      <div class="legend-items">
+        <span><i class="leg-box"></i>내 번호 비번일</span>
+        <span><i class="leg-dot" style="background:#d97706"></i>수동 변동일</span>
+        <span><i class="leg-dot" style="background:#e11d48"></i>일요 전용 순번</span>
+      </div>
+    </div>
+    <div class="weekdays">
+      <div class="sun">일</div>
+      <div>월</div>
+      <div>화</div>
+      <div>수</div>
+      <div>목</div>
+      <div>금</div>
+      <div class="sat">토</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <div class="save-card" id="saveCard">
+    <button class="btn-save-main" id="btnSaveNow">현재 설정 저장하기</button>
+    <div class="save-sub-row">
+      <button class="btn-sub" id="btnCopyCode">설정 코드 복사</button>
+      <button class="btn-sub" id="btnOpenImport">코드로 불러오기</button>
+    </div>
+    <div class="save-box" id="saveBox">
+      <div class="save-box-title" id="saveBoxTitle"></div>
+      <input type="text" class="save-code-preview" id="saveCodeInput" readonly />
+      <div class="save-box-btns">
+        <button class="btn-mini" id="btnCopySavedCode">설정 코드 복사</button>
+        <button class="btn-mini alt" id="btnCopySavedUrl">전용 주소 복사</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="dayModalTitle">날짜 수정</div>
+      <button class="modal-close" data-close="dayModal">✕</button>
+    </div>
+    <div class="field">
+      <label id="dayCountLabel">당일 근무 인원 수 (0명 = 휴무)</label>
+      <input type="number" id="dayCountInput" min="0" max="31" />
+    </div>
+    <div class="field">
+      <label>근무자 번호 직접 선택 (선택 인원: <span id="daySelectedCnt">0</span>명)</label>
+      <div class="num-grid" id="dayWorkerGrid"></div>
+    </div>
+    <div class="field" id="daySkipField">
+      <label>제외(결번) 번호 (쉼표 구분, 이후 순환 건너뜀)</label>
+      <input type="text" id="daySkipInput" placeholder="예: 3, 7" />
+    </div>
+    <div class="field">
+      <label for="dayMemoInput">메모</label>
+      <input type="text" id="dayMemoInput" placeholder="예: 연차, 대근, 특이사항 등" />
+    </div>
+    <button class="btn-primary-full" id="btnSaveDay">이 날짜 수정 적용 (이후 순번 자동 반영)</button>
+    <button class="btn-danger-full" id="btnResetDay">이 날짜 수동 수정 초기화</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">근무 순번 기본 설정</div>
+      <button class="modal-close" data-close="settingsModal">✕</button>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>평일·토 전체 인원</label>
+        <input type="number" id="setTotalWorkers" min="1" />
+      </div>
+      <div class="field">
+        <label>기준 월 1일 시작 번호 (0=전월 이어감)</label>
+        <input type="number" id="setRegStart" min="0" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>월요일 기본 근무 인원</label>
+        <input type="number" id="setMonCount" min="0" />
+      </div>
+      <div class="field">
+        <label>화~토요일 기본 근무 인원</label>
+        <input type="number" id="setTueSatCount" min="0" />
+      </div>
+    </div>
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />
+    <div class="grid-2">
+      <div class="field">
+        <label>일요일 전체 순번 인원 (예: 31)</label>
+        <input type="number" id="setSunTotal" min="1" max="50" />
+      </div>
+      <div class="field">
+        <label>일요일 기본 투입 인원 (0=휴무)</label>
+        <input type="number" id="setSunCount" min="0" max="31" />
+      </div>
+    </div>
+    <div class="field">
+      <label>일요일 기준 시작 번호 (0=전월 이어감)</label>
+      <input type="number" id="setSunStart" min="0" max="50" />
+    </div>
+    <button class="btn-primary-full" id="btnSaveSettings">설정 저장 및 적용</button>
+    <button class="btn-danger-full" id="btnFactoryReset">모든 데이터 초기값으로 리셋</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">공유 및 설정 코드 불러오기</div>
+      <button class="modal-close" data-close="shareModal">✕</button>
+    </div>
+    <div class="field">
+      <label>이번 달 근무표 텍스트 요약</label>
+      <textarea id="shareSummaryText" rows="5" readonly></textarea>
+    </div>
+    <button class="btn-primary-full" id="btnCopySummary">근무표 요약 텍스트 복사</button>
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;" />
+    <div class="field">
+      <label>설정 백업 코드 붙여넣기 (CFG:...)</label>
+      <textarea id="importCodeInput" rows="3" placeholder="복사해 둔 CFG:... 코드를 여기에 붙여넣으세요"></textarea>
+    </div>
+    <button class="btn-primary-full" style="background:#059669;" id="btnApplyImport">붙여넣은 설정 코드 적용하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "duty_roster_auto_v8";
+  const now = new Date();
+  const defaultState = {
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    totalWorkers: 10,
+    monCount: 5,
+    tueSatCount: 6,
+    anchorYear: now.getFullYear(),
+    anchorMonth: now.getMonth() + 1,
+    regStartNum: 1,
+    regSkip: [],
+    regSkipFrom: "",
+    regSkipRules: {},
+    sunAnchorYear: now.getFullYear(),
+    sunAnchorMonth: now.getMonth() + 1,
+    sunTotal: 31,
+    sunCount: 0,
+    sunStartNum: 1,
+    sunSkip: [],
+    sunSkipFrom: "",
+    sunSkipRules: {},
+    myRegNum: null,
+    mySunNum: null,
+    activeMyTab: "reg",
+    overrides: {},
+    memos: {},
+    updatedAt: 0
+  };
+
+  let state = JSON.parse(JSON.stringify(defaultState));
+  let editingDateStr = null;
+  let editingWorkers = [];
+  let userTouchedWorkers = false;
+  let hasSavedData = false;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function encodeState(obj) {
+    try {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return "CFG:" + btoa(bin);
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function decodeState(str) {
+    try {
+      if (!str) return null;
+      let clean = str.trim();
+      if (clean.includes("#s=")) clean = clean.split("#s=")[1].split("&")[0];
+      else if (clean.includes("?s=")) clean = clean.split("?s=")[1].split("&")[0];
+      clean = decodeURIComponent(clean);
+      if (clean.startsWith("CFG:")) clean = clean.slice(4);
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(json);
+      if (parsed && typeof parsed === "object" && parsed.totalWorkers) {
+        return Object.assign({}, defaultState, parsed);
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function syncUrlHash(code) {
+    try {
+      const encoded = encodeURIComponent(code);
+      if (window.location.href && window.location.href.startsWith("http")) {
+        history.replaceState(null, "", "#s=" + encoded);
+      } else {
+        window.location.hash = "s=" + encoded;
+      }
+    } catch (e) {
+      try { window.location.hash = "s=" + encodeURIComponent(code); } catch (e2) {}
+    }
+  }
+
+  function clearUrlHash() {
+    try {
+      if (window.location.hash) {
+        if (window.location.href && window.location.href.startsWith("http")) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        } else {
+          window.location.hash = "";
+        }
+      }
+    } catch (e) {}
+  }
+
+  function persistNow() {
+    state.updatedAt = Date.now();
+    hasSavedData = true;
+    const json = JSON.stringify(state);
+    const code = encodeState(state);
+
+    syncUrlHash(code);
+    try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+    try { localStorage.setItem("duty_roster_auto_v7", json); } catch (e) {}
+    try { localStorage.setItem("duty_roster_v6_state", json); } catch (e) {}
+    try { sessionStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+    try { window.name = STORAGE_KEY + "::" + json; } catch (e) {}
+    try {
+      document.cookie = STORAGE_KEY + "=" + encodeURIComponent(code) + "; max-age=31536000; path=/; SameSite=Lax";
+    } catch (e) {}
+    try {
+      const req = indexedDB.open("DutyRosterDB", 2);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains("store")) {
+          req.result.createObjectStore("store");
+        }
+      };
+      req.onsuccess = () => {
+        const tx = req.result.transaction("store", "readwrite");
+        tx.objectStore("store").put(json, STORAGE_KEY);
+      };
+    } catch (e) {}
+
+    const statusEl = document.getElementById("savedStatus");
+    if (statusEl) {
+      const nowStr = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+      statusEl.textContent = "· 자동저장됨(" + nowStr + ")";
+    }
+  }
+
+  function loadInitialState() {
+    const candidates = [];
+    let urlState = null;
+
+    try {
+      if (window.location.hash && window.location.hash.includes("s=")) {
+        urlState = decodeState(window.location.hash);
+      } else if (window.location.search && window.location.search.includes("s=")) {
+        urlState = decodeState(window.location.search);
+      }
+    } catch (e) {}
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem("duty_roster_auto_v7")
+        || localStorage.getItem("duty_roster_v6_state");
+      if (raw) candidates.push(Object.assign({}, defaultState, JSON.parse(raw)));
+    } catch (e) {}
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY)
+        || sessionStorage.getItem("duty_roster_auto_v7")
+        || sessionStorage.getItem("duty_roster_v6_state");
+      if (raw) candidates.push(Object.assign({}, defaultState, JSON.parse(raw)));
+    } catch (e) {}
+    try {
+      if (window.name && window.name.includes("::")) {
+        const idx = window.name.indexOf("::");
+        const raw = window.name.slice(idx + 2);
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.totalWorkers) {
+          candidates.push(Object.assign({}, defaultState, parsed));
+        }
+      }
+    } catch (e) {}
+    try {
+      const match = document.cookie.split("; ").find(r =>
+        r.startsWith(STORAGE_KEY + "=") || r.startsWith("duty_roster_auto_v7=") || r.startsWith("duty_roster_v6_state=")
+      );
+      if (match) {
+        const s = decodeState(match.split("=")[1]);
+        if (s) candidates.push(s);
+      }
+    } catch (e) {}
+
+    if (urlState) {
+      candidates.push(urlState);
+    }
+
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      state = candidates[0];
+      hasSavedData = true;
+      syncUrlHash(encodeState(state));
+    }
+
+    try {
+      const req = indexedDB.open("DutyRosterDB", 2);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains("store")) {
+          req.result.createObjectStore("store");
+        }
+      };
+      req.onsuccess = () => {
+        const tx = req.result.transaction("store", "readonly");
+        const getReq = tx.objectStore("store").get(STORAGE_KEY);
+        getReq.onsuccess = () => {
+          if (getReq.result) {
+            const idbState = Object.assign({}, defaultState, JSON.parse(getReq.result));
+            if ((idbState.updatedAt || 0) > (state.updatedAt || 0)) {
+              state = idbState;
+              hasSavedData = true;
+              syncUrlHash(encodeState(state));
+              renderAll();
+            }
+          }
+        };
+      };
+    } catch (e) {}
+  }
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(successMsg);
+    } catch (e) {
+      showToast("복사할 수 없습니다.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function dateKey(y, m, d) { return `${y}-${pad(m)}-${pad(d)}`; }
+
+  function nextCircular(curr, max, skipSet) {
+    let n = curr;
+    for (let i = 0; i < max + 2; i++) {
+      n = (n % max) + 1;
+      if (!skipSet || !skipSet.has(n)) return n;
+    }
+    return (curr % max) + 1;
+  }
+
+  function getActiveRegSkipSet(key) {
+    const rules = state.regSkipRules || {};
+    const ruleDates = Object.keys(rules).sort();
+    let matchedDate = null;
+    for (let i = 0; i < ruleDates.length; i++) {
+      if (ruleDates[i] <= key) matchedDate = ruleDates[i];
+      else break;
+    }
+    if (matchedDate !== null) {
+      const list = (rules[matchedDate] || []).map(Number).filter(n => n >= 1 && n <= state.totalWorkers);
+      return list.length > 0 ? new Set(list) : null;
+    }
+    if (ruleDates.length > 0) return null;
+    const raw = (state.regSkip || []).map(Number).filter(n => n >= 1 && n <= state.totalWorkers);
+    if (raw.length === 0) return null;
+    if (state.regSkipFrom && key < state.regSkipFrom) return null;
+    return new Set(raw);
+  }
+
+  function getActiveSunSkipSet(key) {
+    const rules = state.sunSkipRules || {};
+    const ruleDates = Object.keys(rules).sort();
+    let matchedDate = null;
+    for (let i = 0; i < ruleDates.length; i++) {
+      if (ruleDates[i] <= key) matchedDate = ruleDates[i];
+      else break;
+    }
+    if (matchedDate !== null) {
+      const list = (rules[matchedDate] || []).map(Number).filter(n => n >= 1 && n <= state.sunTotal);
+      return list.length > 0 ? new Set(list) : null;
+    }
+    if (ruleDates.length > 0) return null;
+    const raw = (state.sunSkip || []).map(Number).filter(n => n >= 1 && n <= state.sunTotal);
+    if (raw.length === 0) return null;
+    if (state.sunSkipFrom && key < state.sunSkipFrom) return null;
+    return new Set(raw);
+  }
+
+  function computeMonthSchedules(targetYear, targetMonth) {
+    const regAnchor = new Date(state.anchorYear, state.anchorMonth - 1, 1);
+    const sunAnchorY = state.sunAnchorYear || state.anchorYear;
+    const sunAnchorM = state.sunAnchorMonth || state.anchorMonth;
+    const sunAnchor = new Date(sunAnchorY, sunAnchorM - 1, 1);
+    const viewStart = new Date(targetYear, targetMonth - 1, 1);
+    const viewEnd = new Date(targetYear, targetMonth, 0);
+
+    let startDate = viewStart;
+    if (regAnchor < startDate) startDate = regAnchor;
+    if (sunAnchor < startDate) startDate = sunAnchor;
+    const endDate = viewEnd;
+
+    const regFirstKey = dateKey(regAnchor.getFullYear(), regAnchor.getMonth() + 1, 1);
+    const initRegSkip = getActiveRegSkipSet(regFirstKey);
+    const rawRegStart = Number(state.regStartNum);
+    let regCursor = (!rawRegStart || rawRegStart < 1) ? 1 : (((rawRegStart - 1) % state.totalWorkers) + 1);
+    if (initRegSkip && initRegSkip.has(regCursor)) {
+      regCursor = nextCircular(regCursor, state.totalWorkers, initRegSkip);
+    }
+
+    const sunFirstKey = dateKey(sunAnchor.getFullYear(), sunAnchor.getMonth() + 1, 1);
+    const initSunSkip = getActiveSunSkipSet(sunFirstKey);
+    const rawSunStart = Number(state.sunStartNum);
+    let sunCursor = (!rawSunStart || rawSunStart < 1) ? 1 : (((rawSunStart - 1) % state.sunTotal) + 1);
+    if (initSunSkip && initSunSkip.has(sunCursor)) {
+      sunCursor = nextCircular(sunCursor, state.sunTotal, initSunSkip);
+    }
+
+    const result = {};
+    const cur = new Date(startDate.getTime());
+
+    while (cur <= endDate) {
+      const y = cur.getFullYear();
+      const m = cur.getMonth() + 1;
+      const d = cur.getDate();
+      const dow = cur.getDay();
+      const key = dateKey(y, m, d);
+      const ov = state.overrides[key];
+
+      if (dow === 0) {
+        const activeSunSkip = getActiveSunSkipSet(key);
+        if (activeSunSkip && activeSunSkip.has(sunCursor)) {
+          sunCursor = nextCircular(sunCursor, state.sunTotal, activeSunSkip);
+        }
+        const scheduledStart = sunCursor;
+        const defaultSunCnt = Math.max(0, Number(state.sunCount) || 0);
+        const useOv = ov && (ov.manual === true || (ov.workers || []).length !== defaultSunCnt);
+        let workers = [];
+        let isOverride = false;
+        if (useOv) {
+          isOverride = true;
+          workers = (ov.workers || []).slice();
+          if (workers.length > 0) {
+            const lastNum = workers[workers.length - 1];
+            sunCursor = nextCircular(lastNum, state.sunTotal, activeSunSkip);
+          }
+        } else {
+          for (let i = 0; i < defaultSunCnt; i++) {
+            workers.push(sunCursor);
+            sunCursor = nextCircular(sunCursor, state.sunTotal, activeSunSkip);
+          }
+        }
+        if (y === targetYear && m === targetMonth) {
+          result[key] = { isSunday: true, workers, isOverride, scheduledStart };
+        }
+      } else {
+        const activeRegSkip = getActiveRegSkipSet(key);
+        if (activeRegSkip && activeRegSkip.has(regCursor)) {
+          regCursor = nextCircular(regCursor, state.totalWorkers, activeRegSkip);
+        }
+        const scheduledStart = regCursor;
+        const defaultRegCnt = dow === 1 ? Number(state.monCount) : Number(state.tueSatCount);
+        const useOv = ov && (ov.manual === true || (ov.workers || []).length !== defaultRegCnt);
+        let workers = [];
+        let isOverride = false;
+        if (useOv) {
+          isOverride = true;
+          workers = (ov.workers || []).slice();
+          if (workers.length > 0) {
+            const lastNum = workers[workers.length - 1];
+            regCursor = nextCircular(lastNum, state.totalWorkers, activeRegSkip);
+          }
+        } else {
+          for (let i = 0; i < defaultRegCnt; i++) {
+            workers.push(regCursor);
+            regCursor = nextCircular(regCursor, state.totalWorkers, activeRegSkip);
+          }
+        }
+        if (y === targetYear && m === targetMonth) {
+          result[key] = { isSunday: false, workers, isOverride, scheduledStart };
+        }
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    return result;
+  }
+
+  function renderMyNumbers() {
+    const grid = document.getElementById("myNumGrid");
+    grid.innerHTML = "";
+    const isSun = state.activeMyTab === "sun";
+    const maxN = isSun ? state.sunTotal : state.totalWorkers;
+    const selected = isSun ? state.mySunNum : state.myRegNum;
+
+    document.getElementById("tabReg").className = "tab-btn" + (!isSun ? " active" : "");
+    document.getElementById("tabSun").className = "tab-btn" + (isSun ? " active sun-tab" : "");
+    document.getElementById("lblMyReg").textContent = state.myRegNum ? state.myRegNum + "번" : "전체";
+    document.getElementById("lblMySun").textContent = state.mySunNum ? state.mySunNum + "번" : "전체";
+
+    const btnMy = document.getElementById("btnToggleMyNum");
+    if (btnMy) {
+      btnMy.textContent = "내번호";
+    }
+
+    for (let i = 1; i <= maxN; i++) {
+      const btn = document.createElement("button");
+      btn.className = "num-btn" + (selected === i ? (" active" + (isSun ? " sun" : "")) : "");
+      btn.textContent = i + "번";
+      btn.onclick = () => {
+        if (isSun) state.mySunNum = (state.mySunNum === i) ? null : i;
+        else state.myRegNum = (state.myRegNum === i) ? null : i;
+        persistNow();
+        renderAll();
+      };
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderCalendar() {
+    const y = state.year;
+    const m = state.month;
+    document.getElementById("monthTitle").textContent = `${y}년 ${m}월`;
+
+    const schedules = computeMonthSchedules(y, m);
+    const firstDow = new Date(y, m - 1, 1).getDay();
+    const lastDate = new Date(y, m, 0).getDate();
+    const todayKey = dateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const memos = state.memos || {};
+
+    const grid = document.getElementById("calGrid");
+    grid.innerHTML = "";
+
+    for (let i = 0; i < firstDow; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+      const key = dateKey(y, m, d);
+      const dow = new Date(y, m - 1, d).getDay();
+      const info = schedules[key] || { isSunday: dow === 0, workers: [], isOverride: false, scheduledStart: 1 };
+      const workers = info.workers;
+      const memoText = (memos[key] || "").trim();
+
+      let isOffDay = false;
+      if (workers.length > 0) {
+        if (info.isSunday && state.mySunNum !== null && !workers.includes(state.mySunNum)) {
+          isOffDay = true;
+        } else if (!info.isSunday && state.myRegNum !== null && !workers.includes(state.myRegNum)) {
+          isOffDay = true;
+        }
+      }
+
+      const cell = document.createElement("div");
+      cell.className = "day-cell" + (key === todayKey ? " today" : "") + (isOffDay ? " off-day" : "");
+      cell.onclick = () => openDayModal(key, dow, info);
+
+      const top = document.createElement("div");
+      top.className = "day-top";
+
+      const numSpan = document.createElement("span");
+      numSpan.className = "day-num" + (dow === 0 ? " sun" : (dow === 6 ? " sat" : ""));
+      numSpan.innerHTML = d + ((info.isOverride || memoText) ? '<i class="mod-dot"></i>' : "");
+      top.appendChild(numSpan);
+      cell.appendChild(top);
+
+      if (workers.length === 0) {
+        const rest = document.createElement("div");
+        rest.className = "rest-label";
+        rest.textContent = "휴무";
+        cell.appendChild(rest);
+      } else {
+        const wList = document.createElement("div");
+        wList.className = "worker-list";
+        workers.forEach(w => {
+          const chip = document.createElement("div");
+          const isMe = info.isSunday ? (state.mySunNum === w) : (state.myRegNum === w);
+          chip.className = "w-chip" + (info.isSunday ? " sun-chip" : "") + (isMe ? " me" : "");
+          chip.textContent = w;
+          wList.appendChild(chip);
+        });
+        cell.appendChild(wList);
+      }
+
+      if (memoText) {
+        const memoDiv = document.createElement("div");
+        memoDiv.className = "day-memo";
+        memoDiv.textContent = memoText;
+        cell.appendChild(memoDiv);
+      }
+
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderAll() {
+    renderMyNumbers();
+    renderCalendar();
+  }
+
+  document.getElementById("btnToggleMyNum").onclick = () => {
+    const card = document.getElementById("myNumCard");
+    const btn = document.getElementById("btnToggleMyNum");
+    const isOpen = card.classList.toggle("open");
+    btn.classList.toggle("active", isOpen);
+  };
+
+  function openDayModal(key, dow, info) {
+    editingDateStr = key;
+    editingWorkers = info.workers.slice();
+    userTouchedWorkers = false;
+    const originalStartNum = info.scheduledStart || (info.workers.length > 0 ? info.workers[0] : 1);
+    const isSun = dow === 0;
+    const maxPool = isSun ? state.sunTotal : state.totalWorkers;
+
+    document.getElementById("dayModalTitle").textContent = `${key} (${["일","월","화","수","목","금","토"][dow]}) 근무 수정`;
+    document.getElementById("dayMemoInput").value = (state.memos && state.memos[key]) ? state.memos[key] : "";
+    document.getElementById("dayCountInput").value = editingWorkers.length;
+    document.getElementById("daySelectedCnt").textContent = editingWorkers.length;
+    const activeSkips = isSun ? getActiveSunSkipSet(key) : getActiveRegSkipSet(key);
+    document.getElementById("daySkipInput").value = activeSkips ? Array.from(activeSkips).join(", ") : "";
+
+    const grid = document.getElementById("dayWorkerGrid");
+    function drawPicker() {
+      grid.innerHTML = "";
+      document.getElementById("daySelectedCnt").textContent = editingWorkers.length;
+      document.getElementById("dayCountInput").value = editingWorkers.length;
+      for (let i = 1; i <= maxPool; i++) {
+        const btn = document.createElement("button");
+        const active = editingWorkers.includes(i);
+        btn.className = "num-btn" + (active ? (" active" + (isSun ? " sun" : "")) : "");
+        btn.textContent = i + "번";
+        btn.onclick = () => {
+          userTouchedWorkers = true;
+          if (editingWorkers.includes(i)) {
+            editingWorkers = editingWorkers.filter(x => x !== i);
+          } else {
+            editingWorkers.push(i);
+          }
+          drawPicker();
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    function rebuildWorkersWithSkip() {
+      userTouchedWorkers = false;
+      const targetCnt = Math.max(0, Math.min(maxPool, parseInt(document.getElementById("dayCountInput").value || "0", 10)));
+      if (targetCnt === 0) {
+        editingWorkers = [];
+      } else {
+        const parsedSkip = document.getElementById("daySkipInput").value
+          .split(",")
+          .map(s => parseInt(s.trim(), 10))
+          .filter(n => !isNaN(n) && n >= 1 && n <= maxPool);
+        const skipSet = new Set(parsedSkip);
+        let start = originalStartNum;
+        const arr = [];
+        let cur = start;
+        for (let k = 0; k < targetCnt; k++) {
+          if (skipSet.has(cur)) cur = nextCircular(cur, maxPool, skipSet);
+          arr.push(cur);
+          cur = nextCircular(cur, maxPool, skipSet);
+        }
+        editingWorkers = arr;
+      }
+      drawPicker();
+    }
+
+    document.getElementById("dayCountInput").oninput = rebuildWorkersWithSkip;
+    document.getElementById("daySkipInput").oninput = rebuildWorkersWithSkip;
+
+    drawPicker();
+    document.getElementById("dayModal").classList.add("open");
+  }
+
+  document.getElementById("btnSaveDay").onclick = () => {
+    if (!editingDateStr) return;
+    const dow = new Date(
+      Number(editingDateStr.slice(0, 4)),
+      Number(editingDateStr.slice(5, 7)) - 1,
+      Number(editingDateStr.slice(8, 10))
+    ).getDay();
+    const isSun = dow === 0;
+    const maxPool = isSun ? state.sunTotal : state.totalWorkers;
+    const defaultCnt = isSun
+      ? Math.max(0, Number(state.sunCount) || 0)
+      : (dow === 1 ? Number(state.monCount) : Number(state.tueSatCount));
+    const skipList = document.getElementById("daySkipInput").value
+      .split(",")
+      .map(s => parseInt(s.trim(), 10))
+      .filter(n => !isNaN(n) && n >= 1 && n <= maxPool);
+
+    if (!state.memos || typeof state.memos !== "object") state.memos = {};
+    const memoVal = document.getElementById("dayMemoInput").value.trim();
+    if (memoVal) state.memos[editingDateStr] = memoVal;
+    else delete state.memos[editingDateStr];
+
+    if (isSun) {
+      if (!state.sunSkipRules || typeof state.sunSkipRules !== "object") state.sunSkipRules = {};
+      if (Object.keys(state.sunSkipRules).length === 0 && (state.sunSkip || []).length > 0) {
+        const baseKey = state.sunSkipFrom || "0000-01-01";
+        if (baseKey < editingDateStr) {
+          state.sunSkipRules[baseKey] = state.sunSkip.slice();
+        }
+      }
+      state.sunSkipRules[editingDateStr] = skipList.slice();
+      state.sunSkip = skipList;
+      state.sunSkipFrom = skipList.length > 0 ? editingDateStr : "";
+    } else {
+      if (!state.regSkipRules || typeof state.regSkipRules !== "object") state.regSkipRules = {};
+      if (Object.keys(state.regSkipRules).length === 0 && (state.regSkip || []).length > 0) {
+        const baseKey = state.regSkipFrom || "0000-01-01";
+        if (baseKey < editingDateStr) {
+          state.regSkipRules[baseKey] = state.regSkip.slice();
+        }
+      }
+      state.regSkipRules[editingDateStr] = skipList.slice();
+      state.regSkip = skipList;
+      state.regSkipFrom = skipList.length > 0 ? editingDateStr : "";
+    }
+
+    const skipSet = new Set(skipList);
+    const filteredWorkers = editingWorkers.filter(w => !skipSet.has(w));
+
+    if (!userTouchedWorkers && filteredWorkers.length === defaultCnt) {
+      delete state.overrides[editingDateStr];
+    } else {
+      state.overrides[editingDateStr] = {
+        count: filteredWorkers.length,
+        workers: filteredWorkers.slice(),
+        manual: true
+      };
+    }
+    persistNow();
+    document.getElementById("dayModal").classList.remove("open");
+    renderAll();
+    showToast("자동 저장되었습니다.");
+  };
+
+  document.getElementById("btnOpenSettings").onclick = () => {
+    document.getElementById("setTotalWorkers").value = state.totalWorkers;
+    document.getElementById("setRegStart").value = (state.anchorYear === state.year && state.anchorMonth === state.month) ? state.regStartNum : 0;
+    document.getElementById("setMonCount").value = state.monCount;
+    document.getElementById("setTueSatCount").value = state.tueSatCount;
+    document.getElementById("setSunTotal").value = state.sunTotal;
+    document.getElementById("setSunCount").value = state.sunCount;
+    const sAY = state.sunAnchorYear || state.anchorYear;
+    const sAM = state.sunAnchorMonth || state.anchorMonth;
+    document.getElementById("setSunStart").value = (sAY === state.year && sAM === state.month) ? state.sunStartNum : 0;
+    document.getElementById("settingsModal").classList.add("open");
+  };
+
+  document.getElementById("btnSaveSettings").onclick = () => {
+    const tw = Math.max(1, parseInt(document.getElementById("setTotalWorkers").value || "10", 10));
+    state.totalWorkers = tw;
+    state.monCount = Math.max(0, Math.min(tw, parseInt(document.getElementById("setMonCount").value || "5", 10)));
+    state.tueSatCount = Math.max(0, Math.min(tw, parseInt(document.getElementById("setTueSatCount").value || "6", 10)));
+
+    const rawRegStart = parseInt(document.getElementById("setRegStart").value, 10);
+    if (!isNaN(rawRegStart) && rawRegStart >= 1) {
+      state.regStartNum = Math.max(1, Math.min(tw, rawRegStart));
+      state.anchorYear = state.year;
+      state.anchorMonth = state.month;
+    } else {
+      state.regStartNum = 0;
+      if (state.anchorYear > state.year || (state.anchorYear === state.year && state.anchorMonth >= state.month)) {
+        if (state.month === 1) { state.anchorYear = state.year - 1; state.anchorMonth = 12; }
+        else { state.anchorYear = state.year; state.anchorMonth = state.month - 1; }
+      }
+    }
+
+    const st = Math.max(1, Math.min(50, parseInt(document.getElementById("setSunTotal").value || "31", 10)));
+    state.sunTotal = st;
+    state.sunCount = Math.max(0, Math.min(st, parseInt(document.getElementById("setSunCount").value || "0", 10)));
+
+    const rawSunStart = parseInt(document.getElementById("setSunStart").value, 10);
+    if (!isNaN(rawSunStart) && rawSunStart >= 1) {
+      state.sunStartNum = Math.max(1, Math.min(st, rawSunStart));
+      state.sunAnchorYear = state.year;
+      state.sunAnchorMonth = state.month;
+    } else {
+      state.sunStartNum = 0;
+      const curSunAY = state.sunAnchorYear || state.anchorYear;
+      const curSunAM = state.sunAnchorMonth || state.anchorMonth;
+      if (curSunAY > state.year || (curSunAY === state.year && curSunAM >= state.month)) {
+        if (state.month === 1) { state.sunAnchorYear = state.year - 1; state.sunAnchorMonth = 12; }
+        else { state.sunAnchorYear = state.year; state.sunAnchorMonth = state.month - 1; }
+      }
+    }
+
+    if (state.myRegNum && state.myRegNum > tw) state.myRegNum = null;
+    if (state.mySunNum && state.mySunNum > st) state.mySunNum = null;
+
+    persistNow();
+    document.getElementById("settingsModal").classList.remove("open");
+    renderAll();
+    showToast("설정이 자동 저장되었습니다.");
+  };
+
+  document.getElementById("btnOpenShare").onclick = () => {
+    const schedules = computeMonthSchedules(state.year, state.month);
+    const memos = state.memos || {};
+    const lines = [`[${state.year}년 ${state.month}월 근무계획표]`];
+    Object.keys(schedules).sort().forEach(k => {
+      const d = Number(k.slice(8, 10));
+      const dow = ["일","월","화","수","목","금","토"][new Date(state.year, state.month - 1, d).getDay()];
+      const w = schedules[k].workers;
+      const memoStr = memos[k] ? ` (${memos[k]})` : "";
+      lines.push(`${d}일(${dow}): ${w.length ? w.join(", ") + "번" : "휴무"}${memoStr}`);
+    });
+    document.getElementById("shareSummaryText").value = lines.join("\n");
+    document.getElementById("importCodeInput").value = "";
+    document.getElementById("shareModal").classList.add("open");
+  };
+
+  document.getElementById("btnCopySummary").onclick = () => {
+    copyText(document.getElementById("shareSummaryText").value, "근무표 요약이 복사되었습니다.");
+  };
+
+  document.getElementById("btnApplyImport").onclick = () => {
+    const raw = document.getElementById("importCodeInput").value;
+    const restored = decodeState(raw);
+    if (!restored) {
+      showToast("올바른 설정 코드가 아닙니다.");
+      return;
+    }
+    state = restored;
+    persistNow();
+    document.getElementById("shareModal").classList.remove("open");
+    renderAll();
+    showToast("설정이 적용되었습니다.");
+  };
+
+  document.getElementById("btnPrevMonth").onclick = () => {
+    if (state.month === 1) { state.year--; state.month = 12; }
+    else state.month--;
+    persistNow();
+    renderAll();
+  };
+  document.getElementById("btnNextMonth").onclick = () => {
+    if (state.month === 12) { state.year++; state.month = 1; }
+    else state.month++;
+    persistNow();
+    renderAll();
+  };
+  document.getElementById("btnToday").onclick = () => {
+    const t = new Date();
+    state.year = t.getFullYear();
+    state.month = t.getMonth() + 1;
+    persistNow();
+    renderAll();
+  };
+  document.getElementById("tabReg").onclick = () => {
+    state.activeMyTab = "reg";
+    persistNow();
+    renderMyNumbers();
+  };
+  document.getElementById("tabSun").onclick = () => {
+    state.activeMyTab = "sun";
+    persistNow();
+    renderMyNumbers();
+  };
+
+  document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove("open");
+  });
+
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash && window.location.hash.includes("s=")) {
+      const s = decodeState(window.location.hash);
+      if (s && (s.updatedAt || 0) >= (state.updatedAt || 0)) {
+        state = s;
+        hasSavedData = true;
+        renderAll();
+      }
+    }
+  });
+
+  window.addEventListener("pageshow", () => {
+    loadInitialState();
+    renderAll();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      if (hasSavedData) persistNow();
+    } else if (document.visibilityState === "visible") {
+      loadInitialState();
+      renderAll();
+    }
+  });
+
+  loadInitialState();
+  renderAll();
+  if (!hasSavedData) {
+    clearUrlHash();
+  }
+})();
+</script>
+</body>
+</html>
